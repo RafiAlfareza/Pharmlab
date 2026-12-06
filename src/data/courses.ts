@@ -162,9 +162,9 @@ export const INITIAL_COURSES: PharmacyCourse[] = [
         id: "mod-farset1-1",
         courseId: "course-farset1",
         slug: "pembacaan-resep-peracikan-dasar",
-        title: "Simulasi Pembacaan Resep & Peracikan Pulveres/Kapsul",
+        title: "Simulasi Pembacaan Resep & Peracikan Dasar (Pulveres, Kapsul, Salep)",
         description:
-          "Latihan membaca resep dokter (singkatan Latin), menghitung jumlah penimbangan bahan dengan atau tanpa d.t.d., memeriksa dosis maksimum, dan menyusun alur peracikan.",
+          "Latihan membaca resep dokter (singkatan Latin), menghitung jumlah penimbangan bahan dengan atau tanpa d.t.d., memilih etiket putih/biru, serta menyusun alur peracikan dasar tanpa skenario konseling PIO.",
         difficulty: "basic",
         estimatedMinutes: 35,
         simulationType: "prescription",
@@ -629,9 +629,9 @@ export const INITIAL_COURSES: PharmacyCourse[] = [
         id: "mod-fitokimia-1",
         courseId: "course-fitokimia",
         slug: "ekstraksi-fraksinasi-klt-fitokimia",
-        title: "Simulasi Ekstraksi, Fraksinasi & Identifikasi KLT Bahan Alam",
+        title: "Simulasi Alur Kerja Fitokimia 11 Tahap (Preparasi, Ekstraksi, Fraksinasi & KLT)",
         description:
-          "Ikuti 11 tahap pengolahan simplisia hingga isolasi senyawa, pilih metode ekstraksi & pelarut, hitung % rendemen ekstrak, dan ukur nilai Rf pada plat KLT virtual.",
+          "Pelajari detail ilmiah dan operasikan simulasi interaktif di setiap tahap dari 11 alur kerja fitokimia: determinasi, sortasi, pengeringan, penyerbukan, ekstraksi, filtrasi, pemulihan pelarut, rotavapor, corong pisah, kolom kromatografi, hingga KLT.",
         difficulty: "intermediate",
         estimatedMinutes: 45,
         simulationType: "phytochemistry",
