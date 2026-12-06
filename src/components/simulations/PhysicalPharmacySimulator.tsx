@@ -1,21 +1,34 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { BookmarkCheck, CheckCircle2, Gauge } from "lucide-react";
 import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { Badge, Button, Card, Input, ScientificNotice, Select } from "@/components/ui/Primitives";
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  BookmarkCheck,
+  CheckCircle2,
+  ClipboardCheck,
+  Gauge,
+  Wrench,
+} from "lucide-react";
+import { Badge, Button, Card, ScientificNotice } from "@/components/ui/Primitives";
 import { useLabData } from "@/context/LabDataContext";
-
-type TopicTab = "dissolution" | "rheology" | "surface_tension" | "micromeritics";
+import {
+  FARFIS_PRACTICUMS,
+  type FarfisPracticumId,
+} from "@/data/physicalPharmacyPracticums";
+import {
+  EmulsificationInstrumentSim,
+  MicromeriticsInstrumentSim,
+  SolubilityInstrumentSim,
+  type FarfisTelemetry,
+} from "./farfis/PracticumToolsPartA";
+import {
+  DissolutionUspSim,
+  DuNouyTensiometerSim,
+  RheologyBrookfieldSim,
+  StabilityArrheniusSim,
+} from "./farfis/PracticumToolsPartB";
 
 export function PhysicalPharmacySimulator({
   courseId,
@@ -29,85 +42,48 @@ export function PhysicalPharmacySimulator({
   moduleTitle: string;
 }) {
   const { saveSimulationResult } = useLabData();
-  const [topic, setTopic] = useState<TopicTab>("dissolution");
+  const [activeId, setActiveId] = useState<FarfisPracticumId>("kelarutan");
+  const [checkedOps, setCheckedOps] = useState<Record<string, number[]>>({});
+  const [telemetryByPracticum, setTelemetryByPracticum] = useState<
+    Partial<Record<FarfisPracticumId, FarfisTelemetry>>
+  >({});
+  const [visitedIds, setVisitedIds] = useState<FarfisPracticumId[]>(["kelarutan"]);
   const [savedNotice, setSavedNotice] = useState(false);
 
-  // Dissolution vars
-  const [rpm, setRpm] = useState(50);
-  const [tempC, setTempC] = useState(37);
+  const activeIdx = FARFIS_PRACTICUMS.findIndex((p) => p.id === activeId);
+  const activeSpec = FARFIS_PRACTICUMS[activeIdx] ?? FARFIS_PRACTICUMS[0];
+  const checkedForActive = checkedOps[activeId] ?? [];
 
-  // Rheology vars
-  const [flowModel, setFlowModel] = useState<"newtonian" | "pseudoplastic" | "dilatant">(
-    "pseudoplastic"
-  );
+  const selectPracticum = (id: FarfisPracticumId) => {
+    setActiveId(id);
+    setVisitedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    setSavedNotice(false);
+  };
 
-  // Surface tension (surfactant Tween 80 concentration % b/v)
-  const [surfConc, setSurfConc] = useState(0.05);
-
-  // Micromeritics
-  const [bulkDensity, setBulkDensity] = useState(0.48);
-  const [tappedDensity, setTappedDensity] = useState(0.58);
-
-  const dissolutionData = useMemo(() => {
-    const k = 0.045 * (rpm / 50) * (1 + (tempC - 37) * 0.04);
-    return [0, 5, 10, 15, 20, 30, 45, 60].map((t) => ({
-      time: t,
-      dissolved: Number(Math.min(100, 100 * (1 - Math.exp(-k * t))).toFixed(1)),
-    }));
-  }, [rpm, tempC]);
-
-  const rheologyData = useMemo(() => {
-    return [10, 20, 40, 60, 80, 100, 120].map((shearRate) => {
-      let shearStress = shearRate * 0.45;
-      if (flowModel === "pseudoplastic") {
-        shearStress = Math.pow(shearRate, 0.62) * 3.1;
-      } else if (flowModel === "dilatant") {
-        shearStress = Math.pow(shearRate, 1.32) * 0.14;
-      }
-      return {
-        rate: shearRate,
-        stress: Number(shearStress.toFixed(1)),
-      };
+  const toggleOpStep = (idx: number) => {
+    setCheckedOps((prev) => {
+      const current = prev[activeId] ?? [];
+      const next = current.includes(idx)
+        ? current.filter((i) => i !== idx)
+        : [...current, idx];
+      return { ...prev, [activeId]: next };
     });
-  }, [flowModel]);
+  };
 
-  const surfaceData = useMemo(() => {
-    // CMC around 0.08%
-    const pts: { conc: number; gamma: number }[] = [];
-    for (let c = 0; c <= 0.2; c += 0.02) {
-      const cc = Number(c.toFixed(2));
-      const g = cc <= 0.08 ? 72.8 - (cc / 0.08) * 34 : 38.8 - (cc - 0.08) * 5;
-      pts.push({ conc: cc, gamma: Number(g.toFixed(1)) });
-    }
-    return pts;
-  }, []);
+  const handleTelemetry = (id: FarfisPracticumId, data: FarfisTelemetry) => {
+    setTelemetryByPracticum((prev) => ({ ...prev, [id]: data }));
+    setSavedNotice(false);
+  };
 
-  const currentGamma = useMemo(() => {
-    return surfConc <= 0.08
-      ? Number((72.8 - (surfConc / 0.08) * 34).toFixed(1))
-      : Number((38.8 - (surfConc - 0.08) * 5).toFixed(1));
-  }, [surfConc]);
+  const latestTelemetry = telemetryByPracticum[activeId];
 
-  const carrIndex = useMemo(() => {
-    if (tappedDensity <= 0) return 0;
-    return Number((((tappedDensity - bulkDensity) / tappedDensity) * 100).toFixed(2));
-  }, [bulkDensity, tappedDensity]);
+  const sopDoneCount = checkedForActive.length;
+  const sopTotalCount = activeSpec.operatingSteps.length;
 
-  const hausner = useMemo(() => {
-    if (bulkDensity <= 0) return 0;
-    return Number((tappedDensity / bulkDensity).toFixed(2));
-  }, [bulkDensity, tappedDensity]);
-
-  const flowCategory =
-    carrIndex <= 10
-      ? "Sangat Baik (Excellent)"
-      : carrIndex <= 15
-      ? "Baik (Good)"
-      : carrIndex <= 20
-      ? "Cukup (Fair)"
-      : carrIndex <= 25
-      ? "Kurang (Passable)"
-      : "Buruk (Poor — butuh glidan)";
+  const practicedInstrumentsCount = useMemo(
+    () => Object.keys(telemetryByPracticum).length,
+    [telemetryByPracticum]
+  );
 
   const handleSave = () => {
     saveSimulationResult({
@@ -116,269 +92,237 @@ export function PhysicalPharmacySimulator({
       moduleId,
       moduleTitle,
       simulationType: "physical_pharmacy",
-      parameters:
-        topic === "dissolution"
-          ? { Topik: "Uji Disolusi", "Kecepatan (rpm)": rpm, "Suhu (°C)": tempC }
-          : topic === "rheology"
-          ? { Topik: "Rheologi", "Model Aliran": flowModel }
-          : topic === "surface_tension"
-          ? { Topik: "Tegangan Permukaan", "Konsentrasi Surfaktan (%)": surfConc }
-          : {
-              Topik: "Mikromeritik",
-              "Bobot Jenis Ruah (g/mL)": bulkDensity,
-              "Bobot Jenis Mampat (g/mL)": tappedDensity,
-            },
-      materialsUsed: ["Modul Simulasi Farmasi Fisika"],
-      calculationResults:
-        topic === "dissolution"
-          ? { "Q30 (%)": dissolutionData.find((d) => d.time === 30)?.dissolved ?? 0 }
-          : topic === "surface_tension"
-          ? { "Tegangan Permukaan (mN/m)": currentGamma }
-          : topic === "micromeritics"
-          ? { "Indeks Carr (%)": carrIndex, "Rasio Hausner": hausner }
-          : { Model: flowModel },
-      outcomeSummary: `Eksperimen Farmasi Fisika (${topic}) selesai dan tersimpan.`,
+      parameters: {
+        Praktikum: activeSpec.title,
+        "Instrumen Utama": activeSpec.instrumentName,
+        ...(latestTelemetry?.details ?? {}),
+      },
+      materialsUsed: [
+        activeSpec.instrumentName,
+        ...visitedIds.map(
+          (id) => FARFIS_PRACTICUMS.find((p) => p.id === id)?.instrumentName ?? id
+        ),
+      ],
+      calculationResults: {
+        [latestTelemetry?.summaryLabel ?? "Hasil Instrumen"]:
+          latestTelemetry?.summaryValue ?? "Simulasi SOP diperiksa",
+        "SOP Penggunaan Alat": `${sopDoneCount}/${sopTotalCount} langkah terverifikasi`,
+        "Praktikum Dieksplorasi": `${visitedIds.length}/7 praktikum (${practicedInstrumentsCount} dengan data ukur)`,
+      },
+      outcomeSummary: `Simulasi Penggunaan Alat Farmasi Fisika (${activeSpec.title}) dengan ${activeSpec.instrumentName} selesai diverifikasi.`,
     });
     setSavedNotice(true);
   };
 
   return (
     <div className="space-y-5">
-      <ScientificNotice variant="info" title="Simulator Farmasi Fisika Multi-Topik">
-        Ubah variabel eksperimen di bawah ini untuk mengamati perubahan kurva fisikokimia secara real-time beserta hasil perhitungan dan interpretasinya.
+      <ScientificNotice variant="info" title="Laboratorium Instrumen Farmasi Fisika — Simulasi Penggunaan Alat 7 Praktikum">
+        Pilih salah satu dari 7 praktikum Farmasi Fisika, pelajari langkah kalibrasi &amp; SOP instrumen di panel kiri, lalu operasikan langsung alat ukur virtual pada panel kanan untuk merekam data pengukuran.
       </ScientificNotice>
 
-      <div className="flex flex-wrap gap-2">
-        {[
-          { id: "dissolution", label: "Uji Disolusi (USP II)" },
-          { id: "rheology", label: "Viskositas & Rheologi" },
-          { id: "surface_tension", label: "Tegangan Permukaan (CMC)" },
-          { id: "micromeritics", label: "Mikromeritik (Aliran Serbuk)" },
-        ].map((t) => (
-          <Button
-            key={t.id}
-            size="sm"
-            variant={topic === t.id ? "primary" : "outline"}
-            onClick={() => {
-              setTopic(t.id as TopicTab);
-              setSavedNotice(false);
-            }}
-          >
-            <Gauge className="h-3.5 w-3.5" />
-            {t.label}
-          </Button>
-        ))}
-      </div>
-
-      {topic === "dissolution" && (
-        <div className="grid lg:grid-cols-12 gap-5">
-          <Card className="lg:col-span-4 p-5 space-y-4">
-            <h3 className="text-sm font-bold text-brand-primary">Variabel Uji Disolusi</h3>
-            <label className="block space-y-1 text-xs">
-              <div className="flex justify-between font-medium">
-                <span>Kecepatan Dayung (rpm)</span>
-                <span className="font-mono">{rpm} rpm</span>
-              </div>
-              <input
-                type="range"
-                min={25}
-                max={100}
-                step={5}
-                value={rpm}
-                onChange={(e) => setRpm(Number(e.target.value))}
-                className="w-full accent-brand-primary"
-              />
-            </label>
-            <label className="block space-y-1 text-xs">
-              <div className="flex justify-between font-medium">
-                <span>Suhu Media Disolusi (°C)</span>
-                <span className="font-mono">{tempC} °C</span>
-              </div>
-              <input
-                type="range"
-                min={25}
-                max={42}
-                step={1}
-                value={tempC}
-                onChange={(e) => setTempC(Number(e.target.value))}
-                className="w-full accent-brand-primary"
-              />
-            </label>
-            <div className="rounded-xl bg-brand-bg p-3 text-xs space-y-1">
-              <p>
-                % Terdisolusi pada t = 30 mnt (Q30):{" "}
-                <strong className="text-brand-primary">
-                  {dissolutionData.find((d) => d.time === 30)?.dissolved}%
-                </strong>
-              </p>
-              <p className="text-brand-muted">
-                Sesuai hukum Noyes-Whitney, peningkatan rpm menipiskan lapisan difusi stagnan sehingga laju disolusi meningkat.
-              </p>
-            </div>
-          </Card>
-          <Card className="lg:col-span-8 p-5">
-            <h3 className="text-sm font-bold text-brand-primary mb-3">
-              Profil Pelepasan Obat (% Terdisolusi vs Menit)
-            </h3>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={dissolutionData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E1E8E4" />
-                  <XAxis dataKey="time" tick={{ fontSize: 11 }} />
-                  <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <ReferenceLine y={80} stroke="#D99B26" strokeDasharray="4 4" label="Q = 80%" />
-                  <Line type="monotone" dataKey="dissolved" name="% Terdisolusi" stroke="#153D35" strokeWidth={2.5} />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </Card>
+      {/* 7 Practicum Navigation Strip */}
+      <Card className="p-4 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="font-semibold text-brand-primary">
+            Pilih Topik Praktikum &amp; Instrumen ({visitedIds.length}/7 dibuka):
+          </span>
+          <Badge variant="mint">Instrumen ke-{activeSpec.number} dari 7</Badge>
         </div>
-      )}
+        <div className="flex flex-wrap gap-1.5">
+          {FARFIS_PRACTICUMS.map((pr) => {
+            const isActive = pr.id === activeId;
+            const hasData = Boolean(telemetryByPracticum[pr.id]);
+            return (
+              <button
+                key={pr.id}
+                onClick={() => selectPracticum(pr.id)}
+                className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium flex items-center gap-1.5 transition-colors ${
+                  isActive
+                    ? "border-brand-primary bg-brand-primary text-white shadow-sm"
+                    : hasData
+                    ? "border-brand-success/50 bg-brand-success-bg/70 text-brand-primary"
+                    : "border-brand-border bg-white text-brand-text hover:bg-brand-bg"
+                }`}
+              >
+                <Gauge className="h-3.5 w-3.5" />
+                {pr.shortLabel}
+                {hasData && !isActive && <span className="text-[10px]">✓</span>}
+              </button>
+            );
+          })}
+        </div>
+      </Card>
 
-      {topic === "rheology" && (
-        <div className="grid lg:grid-cols-12 gap-5">
-          <Card className="lg:col-span-4 p-5 space-y-4">
-            <h3 className="text-sm font-bold text-brand-primary">Pilih Tipe Aliran</h3>
-            <Select
-              label="Perilaku Rheologi Sediaan"
-              value={flowModel}
-              onChange={(e) => setFlowModel(e.target.value as typeof flowModel)}
-            >
-              <option value="newtonian">Newtonian (Larutan Sejati)</option>
-              <option value="pseudoplastic">Pseudoplastik / Shear-Thinning (Gel & Suspensi)</option>
-              <option value="dilatant">Dilatan / Shear-Thickening (Pasta Tinggi Padatan)</option>
-            </Select>
-            <p className="text-xs text-brand-muted leading-relaxed">
-              {flowModel === "newtonian"
-                ? "Viskositas konstan tidak bergantung laju geser (hubungan linear)."
-                : flowModel === "pseudoplastic"
-                ? "Viskositas menurun saat laju geser meningkat (mudah dituang/dioleskan)."
-                : "Viskositas meningkat saat diberikan gaya geser tinggi."}
+      {/* Split Workspace: Left = Calibration & SOP Checklist, Right = Live Instrument Simulation */}
+      <div className="grid lg:grid-cols-12 gap-5 items-start">
+        {/* LEFT PANEL: Calibration & Instrument Operating SOP */}
+        <Card className="lg:col-span-4 p-5 space-y-4">
+          <div className="border-b border-brand-border pb-3">
+            <Badge variant="outline">Praktikum {activeSpec.number}</Badge>
+            <h3 className="mt-1.5 text-sm font-bold text-brand-primary">{activeSpec.title}</h3>
+            <p className="mt-1 text-xs font-semibold text-brand-primary flex items-start gap-1.5">
+              <Wrench className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+              <span>{activeSpec.instrumentName}</span>
             </p>
-          </Card>
-          <Card className="lg:col-span-8 p-5">
-            <h3 className="text-sm font-bold text-brand-primary mb-3">
-              Reogram (Shear Stress vs Shear Rate)
-            </h3>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={rheologyData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E1E8E4" />
-                  <XAxis dataKey="rate" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Line type="monotone" dataKey="stress" name="Shear Stress (Pa)" stroke="#153D35" strokeWidth={2.5} />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </Card>
-        </div>
-      )}
-
-      {topic === "surface_tension" && (
-        <div className="grid lg:grid-cols-12 gap-5">
-          <Card className="lg:col-span-4 p-5 space-y-4">
-            <h3 className="text-sm font-bold text-brand-primary">Penambahan Surfaktan (Tween 80)</h3>
-            <label className="block space-y-1 text-xs">
-              <div className="flex justify-between font-medium">
-                <span>Konsentrasi Surfaktan (% b/v)</span>
-                <span className="font-mono">{surfConc.toFixed(2)}%</span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={0.2}
-                step={0.01}
-                value={surfConc}
-                onChange={(e) => setSurfConc(Number(e.target.value))}
-                className="w-full accent-brand-primary"
-              />
-            </label>
-            <div className="rounded-xl bg-brand-bg p-3 text-xs space-y-1">
-              <p>
-                Tegangan Permukaan Terukur:{" "}
-                <strong className="text-brand-primary">{currentGamma} mN/m</strong>
-              </p>
-              <p className="text-brand-muted">
-                Titik CMC (Critical Micelle Concentration) ≈ 0,08%: setelah CMC tercapai, penurunan tegangan permukaan melandai.
-              </p>
-            </div>
-          </Card>
-          <Card className="lg:col-span-8 p-5">
-            <h3 className="text-sm font-bold text-brand-primary mb-3">
-              Kurva Penurunan Tegangan Permukaan vs Konsentrasi Surfaktan
-            </h3>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={surfaceData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E1E8E4" />
-                  <XAxis dataKey="conc" tick={{ fontSize: 11 }} />
-                  <YAxis domain={[30, 80]} tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <ReferenceLine x={0.08} stroke="#D99B26" strokeDasharray="4 4" label="CMC" />
-                  <Line type="monotone" dataKey="gamma" name="γ (mN/m)" stroke="#153D35" strokeWidth={2.5} />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </Card>
-        </div>
-      )}
-
-      {topic === "micromeritics" && (
-        <Card className="p-5 space-y-4">
-          <h3 className="text-sm font-bold text-brand-primary">
-            Evaluasi Sifat Alir Serbuk (Indeks Kompresibilitas Carr & Rasio Hausner)
-          </h3>
-          <div className="grid sm:grid-cols-2 gap-4">
-            <Input
-              label="Bobot Jenis Ruah / Bulk Density (g/mL)"
-              type="number"
-              step="0.01"
-              value={bulkDensity}
-              onChange={(e) => setBulkDensity(Math.max(0.1, Number(e.target.value) || 0.1))}
-            />
-            <Input
-              label="Bobot Jenis Mampat / Tapped Density (g/mL)"
-              type="number"
-              step="0.01"
-              value={tappedDensity}
-              onChange={(e) => setTappedDensity(Math.max(0.1, Number(e.target.value) || 0.1))}
-            />
           </div>
-          <div className="grid sm:grid-cols-3 gap-4 rounded-xl bg-brand-bg p-4 text-xs">
-            <div>
-              <p className="text-brand-muted">Indeks Kompresibilitas Carr</p>
-              <p className="text-xl font-bold text-brand-primary">{carrIndex}%</p>
+
+          <div className="space-y-1">
+            <p className="text-xs font-semibold text-brand-primary">Tujuan Penggunaan Alat:</p>
+            <p className="text-xs text-brand-text leading-relaxed">{activeSpec.objective}</p>
+          </div>
+
+          <div className="rounded-xl bg-brand-bg p-3.5 space-y-1.5">
+            <p className="text-xs font-semibold text-brand-primary">
+              Persiapan &amp; Kalibrasi Sebelum Operasi:
+            </p>
+            <ul className="list-disc pl-4 space-y-1 text-[11px] text-brand-text">
+              {activeSpec.calibrationSteps.map((step, i) => (
+                <li key={i}>{step}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-brand-primary flex items-center gap-1.5">
+                <ClipboardCheck className="h-3.5 w-3.5" />
+                Checklist SOP Operasi Alat ({sopDoneCount}/{sopTotalCount}):
+              </span>
             </div>
-            <div>
-              <p className="text-brand-muted">Rasio Hausner (ρ_tapped / ρ_bulk)</p>
-              <p className="text-xl font-bold text-brand-primary">{hausner}</p>
+            <div className="space-y-1.5">
+              {activeSpec.operatingSteps.map((step, idx) => {
+                const checked = checkedForActive.includes(idx);
+                return (
+                  <button
+                    key={idx}
+                    onClick={() => toggleOpStep(idx)}
+                    className={`w-full flex items-start gap-2 rounded-lg border px-2.5 py-2 text-left text-[11px] transition-colors ${
+                      checked
+                        ? "border-brand-success/50 bg-brand-success-bg/70 text-brand-primary"
+                        : "border-brand-border bg-white text-brand-text hover:bg-brand-bg"
+                    }`}
+                  >
+                    <span
+                      className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border text-[10px] font-bold ${
+                        checked
+                          ? "border-brand-success bg-brand-success text-white"
+                          : "border-brand-border text-brand-muted"
+                      }`}
+                    >
+                      {checked ? "✓" : idx + 1}
+                    </span>
+                    <span>{step}</span>
+                  </button>
+                );
+              })}
             </div>
-            <div>
-              <p className="text-brand-muted">Interpretasi Sifat Alir</p>
-              <Badge variant={carrIndex <= 20 ? "success" : "warning"} className="mt-1">
-                {flowCategory}
-              </Badge>
-            </div>
+          </div>
+
+          <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 space-y-1">
+            <p className="text-xs font-semibold text-amber-800 flex items-center gap-1.5">
+              <AlertTriangle className="h-3.5 w-3.5" />
+              Kesalahan Fatal Penggunaan Alat:
+            </p>
+            <ul className="list-disc pl-4 space-y-1 text-[11px] text-amber-900">
+              {activeSpec.commonErrors.map((err, i) => (
+                <li key={i}>{err}</li>
+              ))}
+            </ul>
           </div>
         </Card>
-      )}
 
-      <div className="flex justify-end">
-        <Button onClick={handleSave}>
-          {savedNotice ? (
-            <>
-              <CheckCircle2 className="h-4 w-4" />
-              Hasil Farmasi Fisika Tersimpan
-            </>
-          ) : (
-            <>
-              <BookmarkCheck className="h-4 w-4" />
-              Simpan Eksperimen ke Canvas
-            </>
+        {/* RIGHT PANEL: Active Instrument Virtual Simulator */}
+        <Card className="lg:col-span-8 p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-border pb-3">
+            <div>
+              <h4 className="text-sm font-bold text-brand-primary">
+                Meja Instrumen Virtual — {activeSpec.instrumentName}
+              </h4>
+              <p className="text-[11px] text-brand-muted">
+                Operasikan kontrol alat di bawah ini dan amati pembacaan terkalibrasi secara real-time.
+              </p>
+            </div>
+            {latestTelemetry && (
+              <Badge variant="success">
+                {latestTelemetry.summaryLabel}: {latestTelemetry.summaryValue}
+              </Badge>
+            )}
+          </div>
+
+          {activeId === "kelarutan" && (
+            <SolubilityInstrumentSim
+              onUpdate={(t) => handleTelemetry("kelarutan", t)}
+            />
           )}
-        </Button>
+          {activeId === "emulsifikasi" && (
+            <EmulsificationInstrumentSim
+              onUpdate={(t) => handleTelemetry("emulsifikasi", t)}
+            />
+          )}
+          {activeId === "mikromeritik" && (
+            <MicromeriticsInstrumentSim
+              onUpdate={(t) => handleTelemetry("mikromeritik", t)}
+            />
+          )}
+          {activeId === "rheologi" && (
+            <RheologyBrookfieldSim
+              onUpdate={(t) => handleTelemetry("rheologi", t)}
+            />
+          )}
+          {activeId === "stabilitas" && (
+            <StabilityArrheniusSim
+              onUpdate={(t) => handleTelemetry("stabilitas", t)}
+            />
+          )}
+          {activeId === "tegangan_permukaan" && (
+            <DuNouyTensiometerSim
+              onUpdate={(t) => handleTelemetry("tegangan_permukaan", t)}
+            />
+          )}
+          {activeId === "disolusi" && (
+            <DissolutionUspSim
+              onUpdate={(t) => handleTelemetry("disolusi", t)}
+            />
+          )}
+
+          {/* Footer Navigation + Save to Canvas */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-brand-border">
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={activeIdx <= 0}
+                onClick={() => selectPracticum(FARFIS_PRACTICUMS[activeIdx - 1].id)}
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Praktikum Sebelumnya
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={activeIdx >= FARFIS_PRACTICUMS.length - 1}
+                onClick={() => selectPracticum(FARFIS_PRACTICUMS[activeIdx + 1].id)}
+              >
+                Praktikum Berikutnya
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+
+            <Button onClick={handleSave}>
+              {savedNotice ? (
+                <>
+                  <CheckCircle2 className="h-4 w-4" />
+                  Data Alat &amp; Eksperimen Tersimpan
+                </>
+              ) : (
+                <>
+                  <BookmarkCheck className="h-4 w-4" />
+                  Simpan Praktikum Alat ke Canvas
+                </>
+              )}
+            </Button>
+          </div>
+        </Card>
       </div>
     </div>
   );

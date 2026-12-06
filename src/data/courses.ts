@@ -321,29 +321,32 @@ export const INITIAL_COURSES: PharmacyCourse[] = [
         id: "mod-farfis-1",
         courseId: "course-farfis",
         slug: "simulasi-farmasi-fisika-terpadu",
-        title: "Simulasi Uji Disolusi, Rheologi, Tegangan Permukaan & Mikromeritik",
+        title: "Simulasi Penggunaan Alat 7 Praktikum Farmasi Fisika",
         description:
-          "Eksperimen terpadu Farmasi Fisika: kurva profil disolusi USP II, reogram Newtonian/Pseudoplastik, penurunan tegangan permukaan oleh surfaktan (CMC), dan Indeks Carr serbuk.",
+          "Pelajari kalibrasi, SOP penggunaan alat, dan operasikan langsung 7 instrumen Farmasi Fisika: Waterbath Shaker (Kelarutan), Homogenizer & Konduktometer (Emulsifikasi), Tapped Density & Corong Sudut Diam (Mikromeritik), Viskometer Brookfield (Rheologi), Climatic/Waterbath Arrhenius (Stabilitas), Tensiometer Cincin Du Noüy (Tegangan Permukaan), dan Dissolution Tester USP I/II (Disolusi).",
         difficulty: "intermediate",
-        estimatedMinutes: 45,
+        estimatedMinutes: 55,
         simulationType: "physical_pharmacy",
         simulationPreset: "all-topics",
         learningObjectives: [
-          "Menganalisis pengaruh kecepatan pengadukan dan suhu terhadap laju disolusi (% terdisolusi vs waktu).",
-          "Membedakan perilaku aliran Newtonian, Pseudoplastik, Dilatan, dan Tiksotropik pada kurva rheologi.",
-          "Menentukan sifat alir serbuk berdasarkan Indeks Kompresibilitas Carr dan Rasio Hausner."
+          "Melakukan persiapan, kalibrasi, dan pengoperasian 7 alat utama laboratorium Farmasi Fisika sesuai urutan SOP.",
+          "Membaca parameter kritis instrumen (torsi Brookfield 10–100%, pijar cincin Pt-Ir Du Noüy, jarak dayung 25±2 mm pada 37±0,5°C).",
+          "Menginterpretasikan kurva kelarutan, creaming/HLB, Indeks Carr & sudut diam, reogram multi-titik, plot Arrhenius Orde 1, CMC, serta profil disolusi USP."
         ],
         materialsEquipment: [
-          "Alat Uji Disolusi Tipe II (Dayung / Paddle) 37 ± 0,5°C",
-          "Viskometer Brookfield / Ostwald",
-          "Tensiometer Cincin Du Noüy / Pipa Kapiler",
-          "Ayakan bertingkat (Mesh) & Gelas ukur tap density"
+          "Thermostatic Waterbath Orbital Shaker & Buret/Spektrofotometer",
+          "Homogenizer Rotor-Stator (Ultra-Turrax) & Konduktometer",
+          "Tapped Density Tester, Corong Uji Sudut Diam & Sieve Shaker",
+          "Viskometer Rotasi Brookfield Multi-Speed (Spindel S61–S64)",
+          "Climatic/Waterbath Multi-Suhu (40°C, 50°C, 60°C) & Ice Bath",
+          "Tensiometer Cincin Du Noüy (Cincin Platinum-Iridium)",
+          "Dissolution Tester 6-Vessel USP Tipe I/II & Spuit Filter 0,45 µm"
         ],
         procedureSteps: [
-          "Pilih modul topik Farmasi Fisika (Disolusi, Rheologi, Tegangan Permukaan, atau Mikromeritik).",
-          "Atur variabel bebas percobaan (kecepatan rpm, konsentrasi surfaktan, atau bobot serbuk).",
-          "Jalankan akuisisi grafik real-time dan catat nilai parameter hasil perhitungan.",
-          "Interpretasikan hasil eksperimen dan tarik kesimpulan ilmiah."
+          "Pilih topik praktikum (1–7) pada tab instrumen Farmasi Fisika.",
+          "Tinjau langkah kalibrasi awal dan centang urutan SOP pengoperasian alat pada panel kiri.",
+          "Operasikan instrumen virtual di panel kanan, ubah parameter operasi, dan catat hasil pembacaan kurva maupun angka ukurnya.",
+          "Simpan hasil pengukuran instrumen praktikum ke Personal Lab Canvas."
         ],
         safetyNotes:
           "Data disolusi dan rheologi yang ditampilkan merupakan model simulasi edukatif berdasarkan teori Noyes-Whitney, hukum Stokes, dan persamaan Ostwald-de Waele.",
