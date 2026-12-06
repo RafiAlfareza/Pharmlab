@@ -466,7 +466,7 @@ export const INITIAL_COURSES: PharmacyCourse[] = [
     category: "Farmakologi & Klinis",
     semesterRecommended: 4,
     description:
-      "Simulasi konversi dosis hewan uji ke manusia berdasarkan luas permukaan tubuh (BSA / faktor Km FDA), serta pembelajaran prinsip, alat, profil absorpsi, dan kewaspadaan 8 rute pemberian obat.",
+      "Simulator interaktif pemberian obat pada hewan uji laboratorium (Tikus & Mencit) mencakup 9 rute (PO, Gavage, IV, IP, IM, SC, ID, Topikal, Inhalasi), penampang anatomi jaringan, kesejahteraan hewan (3Rs), serta konversi dosis hewan–manusia BSA Km.",
     iconName: "HeartPulse",
     driveFolderId: "1jZWp_dLdiKzNzwgCXjcSWfsVNN90QxJ7",
     driveFolderUrl: "https://drive.google.com/drive/folders/1jZWp_dLdiKzNzwgCXjcSWfsVNN90QxJ7",
@@ -476,9 +476,9 @@ export const INITIAL_COURSES: PharmacyCourse[] = [
         id: "mod-farkol-1",
         courseId: "course-farkol",
         slug: "konversi-dosis-rute-pemberian-obat",
-        title: "Konversi Dosis Hewan–Manusia (HED) & Simulasi Rute Pemberian Obat",
+        title: "Simulator Rute Pemberian Obat Hewan Uji & Konversi Dosis (HED)",
         description:
-          "Kalkulator langkah demi langkah metode BSA FDA 2005 / Reagan-Shaw (Km) dan simulator interaktif rute Oral, Sublingual, Bukal, IV, IM, SC, IP, serta Topikal.",
+          "Eksplorasi anatomi Tikus (Rattus norvegicus) dan Mencit (Mus musculus) interaktif dengan animasi bertahap 9 rute pemberian obat, penampang 7 lapisan jaringan, modul pembelajaran 3Rs, serta kalkulator BSA Km.",
         difficulty: "intermediate",
         estimatedMinutes: 35,
         simulationType: "pharmacology",
