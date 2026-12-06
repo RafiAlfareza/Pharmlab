@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #f7f8f5;
+  --surface-card: #ffffff;
+  --brand-primary: #153d35;
+  --brand-secondary: #a8c3b0;
+  --brand-accent: #dcede2;
+  --text-primary: #25332f;
+  --text-muted: #5c6d67;
+  --border-subtle: #e1e8e4;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.015em;
+    color: var(--brand-primary);
+  }
+}
+
+/* Subtle scientific lab grid background */
+.lab-grid-bg {
+  background-image: linear-gradient(to right, rgba(21, 61, 53, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 61, 53, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* 3D Flashcard flip utilities */
+.perspective-1000 {
+  perspective: 1000px;
+}
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Clean scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #c7d5cd;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9fb7aa;
+}
