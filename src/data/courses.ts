@@ -430,7 +430,7 @@ export const INITIAL_COURSES: PharmacyCourse[] = [
         slug: "formulasi-evaluasi-tablet-desain-kemasan",
         title: "Formulasi Tablet, Evaluasi Mutu & Desain Kemasan",
         description:
-          "Rancang formula tablet (seperti Metampiron 500 mg atau Loratadine 10 mg), hitung persentase eksipien & bobot batch otomatis, simulasikan pencetakan tablet, dan desain mockup kemasan.",
+          "Rancang formula tablet (Metampiron 500 mg), hitung persentase eksipien & bobot batch otomatis, kerjakan simulasi interaktif tiap langkah produksi (penimbangan, granulasi basah/uji kepal, pengeringan oven, lubrikasi & kempa tablet, uji QC fisik), dan desain mockup kemasan.",
         difficulty: "intermediate",
         estimatedMinutes: 45,
         simulationType: "formulation",
@@ -583,7 +583,7 @@ export const INITIAL_COURSES: PharmacyCourse[] = [
         slug: "formulasi-semisolid-emulsi-gel",
         title: "Formulasi Gel, Krim & Emulsi Cair + Evaluasi Sediaan",
         description:
-          "Susun formula sediaan gel atau emulsi pencahar (mengacu studi kasus Semsol), hitung persen basis & HLB/komposisi, simulasikan proses pencampuran fase, dan buat mockup label.",
+          "Susun formula sediaan gel/semisolid-cair, hitung persen basis & batch, kerjakan simulasi interaktif tiap langkah produksi (penimbangan, dispersi stirrer, netralisasi TEA & pH meter, pengisian tube, uji daya sebar & homogenitas), serta buat mockup label.",
         difficulty: "intermediate",
         estimatedMinutes: 40,
         simulationType: "formulation",
@@ -736,7 +736,7 @@ export const INITIAL_COURSES: PharmacyCourse[] = [
         slug: "formulasi-steril-ruang-bersih-cpob",
         title: "Formulasi Parenteral/Ophthalmic, Ruang Bersih CPOB & Evaluasi Steril",
         description:
-          "Simulasikan zona ruang bersih CPOB (Kelas A–D), rancang formula injeksi/tetes mata isotonis, pilih metode sterilisasi (autoklaf 121°C / filtrasi 0,22 µm), uji kejernihan/kebocoran, dan buat label kemasan steril.",
+          "Hitung komposisi & tonisitas injeksi isotonis, pantau ruang bersih CPOB (Kelas A–D), kerjakan simulasi tiap tahap steril (tonisitas NaCl, oven depirogenasi 250°C, filtrasi 0,22 µm + bubble point, filling N2 + crimping, uji kejernihan & kebocoran metilen biru), dan desain kemasan steril.",
         difficulty: "advanced",
         estimatedMinutes: 45,
         simulationType: "formulation",
