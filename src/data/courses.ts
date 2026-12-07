@@ -10,7 +10,7 @@ export const INITIAL_COURSES: PharmacyCourse[] = [
     category: "Kimia Analisis Farmasi",
     semesterRecommended: 2,
     description:
-      "Penguasaan dasar teknik laboratorium kimia analisis farmasi meliputi penimbangan analitik, pembuatan larutan baku, gravimetri, pemisahan dasar, dan keselamatan kerja laboratorium.",
+      "6 praktikum inti Analisis Farmasi Dasar sesuai folder Drive FFUI: Sifat Kimia Dasar (SKD), Analisis Unsur & Gugus Fungsional (AUG), Pemisahan Analitik (PAN), Destilasi (DES), Tetapan Fisika (TFK), dan Kromatografi (KRO) beserta neraca analitik 0,1 mg.",
     iconName: "Scale",
     driveFolderId: "1T7DQAUD7iU1YtXPwkueGVGg2CraM4oiZ",
     driveFolderUrl: "https://drive.google.com/drive/folders/1T7DQAUD7iU1YtXPwkueGVGg2CraM4oiZ",
@@ -20,31 +20,31 @@ export const INITIAL_COURSES: PharmacyCourse[] = [
         id: "mod-afd-1",
         courseId: "course-afd",
         slug: "penimbangan-analitik-pengenceran",
-        title: "Penimbangan Analitik & Pembuatan Larutan Baku",
+        title: "Simulasi 6 Praktikum AFD (SKD, AUG, PAN, DES, TFK, KRO) & Neraca Dasar",
         description:
-          "Simulasi penggunaan neraca analitik 4 desimal, pembacaan meniskus labu ukur, dan perhitungan pengenceran berjenjang untuk analisis kuantitatif.",
+          "Operasikan simulasi visual keenam praktikum AFD sesuai Google Drive (Kelarutan & pH, Reaksi Unsur & Gugus Fungsi, Ekstraksi Kloroform & Rekristalisasi, Destilasi Etanol & Uji Iodoform, 5 Tetapan Fisika, dan Kromatografi Kolom/KLT) beserta penimbangan neraca 0,1 mg.",
         difficulty: "basic",
-        estimatedMinutes: 30,
+        estimatedMinutes: 50,
         simulationType: "basic_analysis",
         simulationPreset: "analytical-weighing",
         learningObjectives: [
-          "Memahami prinsip tare, penimbangan saksama, dan batas kesalahan timbangan analitik.",
-          "Menghitung volume stok dan faktor pengenceran menggunakan persamaan V1·C1 = V2·C2.",
-          "Mengidentifikasi alat gelas kuantitatif (labu ukur, pipet volume) vs semikuantitatif (gelas ukur)."
+          "Menguji kelarutan polar–nonpolar (I₂ dalam n-heksana vs air) dan membandingkan pH terhadap pKa molekul (SKD).",
+          "Mengidentifikasi unsur (Ca, Halogen) serta gugus fungsional (Fenol, Karbonil, Aldehida Fehling/Schiff) lewat reaksi visual (AUG).",
+          "Melakukan ekstraksi cair–cair CHCl₃–air, rekristalisasi asam benzoat, destilasi etanol + piknometer + iodoform, 5 tetapan fisika, dan kromatografi kolom/KLT (PAN, DES, TFK, KRO)."
         ],
         materialsEquipment: [
-          "Neraca analitik (ketelitian 0,1 mg)",
-          "Labu ukur 50 mL & 100 mL",
-          "Pipet volume 5 mL & 10 mL + bulb",
-          "Gelas piala, corong kaca, botol timbang",
-          "Akuades bebas CO2 & zat baku sekunder (simulasi)"
+          "Rak Tabung Reaksi, Strip Indikator pH Universal, & Waterbath (SKD/AUG)",
+          "Corong Pisah, Labu Rekristalisasi, Corong Buchner & Sintered Glass (PAN)",
+          "Aparatus Destilasi Sederhana + Kondensor Liebig + Piknometer (DES)",
+          "Oven 105°C, Polarimeter 589 nm, Refraktometer Abbe, Melting Point (TFK)",
+          "Kolom Kromatografi & Plat KLT Silika Gel 60 F254 UV 254 nm (KRO)",
+          "Neraca analitik (ketelitian 0,1 mg) & Labu ukur Kelas A"
         ],
         procedureSteps: [
-          "Periksa waterpass neraca analitik dan lakukan kalibrasi nol (tare) sebelum menimbang.",
-          "Timbang saksama bobot sampel target pada kertas perkamen/botol timbang dengan pintu kaca tertutup.",
-          "Larutkan sampel secara kuantitatif ke dalam gelas piala, lalu pindahkan ke labu ukur melalui corong.",
-          "Bilas gelas piala dan corong minimal 3 kali ke labu ukur, kemudian tepatkan hingga tanda batas meniskus bawah.",
-          "Homogenkan larutan dengan membolak-balikkan labu ukur sebanyak 10–15 kali."
+          "Pilih salah satu dari 6 praktikum AFD sesuai Google Drive (atau tab Teknik Dasar Neraca & Pengenceran).",
+          "Tinjau prinsip percobaan dan poin pengamatan kunci dari modul PDF Drive terkait.",
+          "Jalankan simulasi interaktif & visualisasi reaksi/alat pada praktikum terpilih.",
+          "Catat hasil pengukuran (pH, berat jenis, rotasi jenis [α], atau nilai Rf KLT) dan simpan ke Personal Lab Canvas."
         ],
         safetyNotes:
           "Simulasi edukasi. Di laboratorium nyata wajib menggunakan jas lab, sarung tangan nitril, dan kacamata pelindung serta merujuk SOP resmi institusi.",

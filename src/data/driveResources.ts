@@ -56,23 +56,63 @@ export const INITIAL_DRIVE_RESOURCES: DriveResource[] = [
     false
   ),
   makeResource(
+    "drv-afd-skd",
+    "course-afd",
+    "mod-afd-1",
+    "B_SKD_8.pdf — Sifat Kimia Dasar (Kelarutan & pH)",
+    "pdf",
+    "1oFUlz8OeZC9qopre7RE06WyJjucux4Me",
+    "Laporan praktikum Sifat Kimia Dasar: kelarutan polaritas like dissolves like & derajat keasaman pH vs pKa.",
+    false
+  ),
+  makeResource(
     "drv-afd-1",
     "course-afd",
     "mod-afd-1",
-    "B_AUG_8.pdf — Modul AFD",
+    "B_AUG_8.pdf — Analisis Unsur & Gugus Fungsional",
     "pdf",
     "1mv0_Htej-vQ-JG57hAJZdJo61Dum5xbj",
-    "Dokumen modul & catatan praktikum Analisis Farmasi Dasar.",
+    "Laporan praktikum Analisis Unsur (N, S, Ca, Halogen) dan Gugus Fungsional (FeCl₃, 2,4-DNP, Fehling, Schiff).",
+    false
+  ),
+  makeResource(
+    "drv-afd-pan",
+    "course-afd",
+    "mod-afd-1",
+    "B_PAN_8.pdf — Pemisahan Analitik I & II",
+    "pdf",
+    "11UP3OymvadM7Rme5HTSxLDtu8fDy14Gq",
+    "Laporan praktikum Ekstraksi cair–cair CHCl₃/I₂, rekristalisasi asam benzoat, sentrifugasi, dan filtrasi.",
+    false
+  ),
+  makeResource(
+    "drv-afd-des",
+    "course-afd",
+    "mod-afd-1",
+    "B_DES_8.pdf — Destilasi Sederhana & Uji Iodoform",
+    "pdf",
+    "1cqpkw-xe55_LT-Ml9f_Se3V6XW0VqTV_",
+    "Laporan praktikum Destilasi campuran etanol–air, penetapan bobot jenis piknometer, dan konfirmasi iodoform.",
+    false
+  ),
+  makeResource(
+    "drv-afd-tfk",
+    "course-afd",
+    "mod-afd-1",
+    "B_TFK_8.pdf — Penetapan Tetapan Fisika",
+    "pdf",
+    "12kQ0ZjxTZOQHvmy69VlXTP_OjyibGduL",
+    "Laporan praktikum Susut Pengeringan, Rotasi Optik 589 nm, Indeks Bias, Suhu Lebur kapiler, dan Bobot Jenis.",
     false
   ),
   makeResource(
     "drv-afd-2",
     "course-afd",
     "mod-afd-1",
-    "B_KRO_8.pdf — Modul Pemisahan Dasar",
+    "B_KRO_8.pdf — Kromatografi Kolom & KLT",
     "pdf",
     "1UUf3hFYsGmjfqZos_gffyaC-ewcjQp0V",
-    "Materi praktikum teknik pemisahan dasar AFD.",
+    "Laporan praktikum Kromatografi Kolom zat warna (Metil Jingga & Fenolftalein) serta KLT Sulfonamida.",
     false
   ),
   // 2. Anfiskim
